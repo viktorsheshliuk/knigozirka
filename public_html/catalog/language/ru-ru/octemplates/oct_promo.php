@@ -157,7 +157,7 @@ $_['text_oct_affiliate']					= 'Партнерская программа';
 $_['text_oct_tracking']						= 'Код отслеживания партнеров';
 
 //Cat pages
-$_['oct_view_model_cat']					= 'Код товара: ';
+$_['oct_view_model_cat']					= 'Код: ';
 $_['oct_popup_view']						= 'Быстрый просмотр';
 $_['oct_cat_quantity']						= 'Количество:';
 
