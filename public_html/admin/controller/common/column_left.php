@@ -162,15 +162,15 @@ class ControllerCommonColumnLeft extends Controller {
 				);
 			}
 
-			if ($blog) {
-				$data['menus'][] = array(
-					'id'       => 'menu-blog',
-					'icon'	   => 'fa-book',
-					'name'	   => $this->language->get('text_blog'),
-					'href'     => '',
-					'children' => $blog
-				);
-			}
+			// if ($blog) {
+			// 	$data['menus'][] = array(
+			// 		'id'       => 'menu-blog',
+			// 		'icon'	   => 'fa-book',
+			// 		'name'	   => $this->language->get('text_blog'),
+			// 		'href'     => '',
+			// 		'children' => $blog
+			// 	);
+			// }
 
 			// Extension
 			$marketplace = array();
