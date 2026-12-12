@@ -50,6 +50,12 @@ class ControllerOCTemplatesEventsFooter extends Controller {
         } else {
             $data['logo'] = '';
         }
+
+        if (is_file(DIR_IMAGE . $this->config->get('config_logo_footer'))) {
+            $data['logo_footer'] = $server . 'image/' . $this->config->get('config_logo_footer');
+        } else {
+            $data['logo_footer'] = '';
+        }
     }
 
     private function loadPromoVars(&$data) {

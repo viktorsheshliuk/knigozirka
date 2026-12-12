@@ -753,6 +753,20 @@ class ControllerSettingSetting extends Controller {
 			$data['logo'] = $this->model_tool_image->resize('no_image.png', 100, 100);
 		}
 
+		if (isset($this->request->post['config_logo_footer'])) {
+			$data['config_logo_footer'] = $this->request->post['config_logo_footer'];
+		} else {
+			$data['config_logo_footer'] = $this->config->get('config_logo_footer');
+		}
+
+		if (isset($this->request->post['config_logo_footer']) && is_file(DIR_IMAGE . $this->request->post['config_logo_footer'])) {
+			$data['logo_footer'] = $this->model_tool_image->resize($this->request->post['config_logo_footer'], 100, 100);
+		} elseif ($this->config->get('config_logo_footer') && is_file(DIR_IMAGE . $this->config->get('config_logo_footer'))) {
+			$data['logo_footer'] = $this->model_tool_image->resize($this->config->get('config_logo_footer'), 100, 100);
+		} else {
+			$data['logo_footer'] = $this->model_tool_image->resize('no_image.png', 100, 100);
+		}
+
 		if (isset($this->request->post['config_icon'])) {
 			$data['config_icon'] = $this->request->post['config_icon'];
 		} else {

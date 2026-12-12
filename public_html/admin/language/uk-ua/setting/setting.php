@@ -120,6 +120,7 @@ $_['entry_return_status']              = 'Статус повернення';
 $_['entry_captcha']                    = 'Капча';
 $_['entry_captcha_page']               = 'Сторінки капчі';
 $_['entry_logo']                       = 'Логотип';
+$_['entry_logo_footer']                = 'Логотип для футера';
 $_['entry_icon']                       = 'Іконка';
 $_['entry_image_category']             = 'Розмір зображень категорій';
 $_['entry_image_thumb']                = 'Розмір великого зображення товару';

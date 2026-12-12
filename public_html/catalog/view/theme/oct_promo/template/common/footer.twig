@@ -5,10 +5,10 @@
 				{% if logo %}
 					<div class="mb-5">
 						{% if oct_home is defined and oct_home %}
-							<span><img class="pr-footer-logo d-block mx-auto mb-3 m-md-0" src="{{ logo }}" title="{{ name }}" alt="{{ name }}" {% if logo_width is defined and logo_width %} width="{{ logo_width }}" {% endif %} {% if logo_height is defined and logo_height %} height="{{ logo_height }}" {% endif %}/></span>
+							<span><img class="pr-footer-logo d-block mx-auto mb-3 m-md-0" src="{{ logo_footer }}" title="{{ name }}" alt="{{ name }}" {% if logo_width is defined and logo_width %} width="{{ logo_width }}" {% endif %} {% if logo_height is defined and logo_height %} height="{{ logo_height }}" {% endif %}/></span>
 						{% else %}
 							<a href="{{ home }}" title="{{ name }}">
-								<img class="pr-footer-logo d-block mx-auto mb-3 m-md-0" src="{{ logo }}" title="{{ name }}" alt="{{ name }}" {% if logo_width is defined and logo_width %} width="{{ logo_width }}" {% endif %} {% if logo_height is defined and logo_height %} height="{{ logo_height }}" {% endif %}/>
+								<img class="pr-footer-logo d-block mx-auto mb-3 m-md-0" src="{{ logo_footer }}" title="{{ name }}" alt="{{ name }}" {% if logo_width is defined and logo_width %} width="{{ logo_width }}" {% endif %} {% if logo_height is defined and logo_height %} height="{{ logo_height }}" {% endif %}/>
 							</a>
 						{% endif %}
 					</div>
