@@ -1,0 +1,40 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-{{ alert_type }}">
+      <i class="fa {% if alert_type == 'warning' %}fa-exclamation-triangle{% else %}fa-exclamation-circle{% endif %}"></i> 
+      {{ error_message }}
+    </div>
+    
+    {% if show_license_info %}
+      {{ license_info|raw }}
+    {% endif %}
+    
+    <div class="panel panel-default" style="margin-top: 20px;">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-info-circle"></i> What to do?</h3>
+      </div>
+      <div class="panel-body">
+        <ol>
+          <li>Check the error message above</li>
+          <li>Click the <strong>"Refresh Page"</strong> button below to reload</li>
+          <li>If the problem persists, contact <a href="https://octemplates.net/" target="_blank">OCTemplates Support</a></li>
+        </ol>
+        <div style="margin-top: 15px;">
+          <button type="button" class="btn btn-primary" onclick="location.reload();"><i class="fa fa-refresh"></i> Refresh Page</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

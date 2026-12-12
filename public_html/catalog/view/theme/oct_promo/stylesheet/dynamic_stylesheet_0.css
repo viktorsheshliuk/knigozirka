@@ -1,0 +1,27 @@
+.ocf-theme-light-block .ocf-search-btn-static, .ocf-theme-light-block .ocf-search-btn-popover, .ocf-theme-light-block .ocf-search-btn-static.ocf-disabled, .ocf-theme-light-block .ocf-search-btn-popover.ocf-disabled, .ocf-noUi-connect:before, .ocf-noUi-handle {background-color:rgb(91, 49, 196) !important;}
+:root {--pr-primary-dark-color:rgb(91, 49, 196);}
+:root {--pr-primary-light-color:rgb(124, 90, 167);}
+:root {--pr-links-color:rgb(242, 163, 163);}
+.blue-link:hover, .pr-information a:hover, .pr-product-sticky-block .official-rep-text a:hover, .form-check-label a:hover {color:rgb(249, 116, 156);}
+#top .light-link, #top .pr-dropdown-toggle, #top .pr-dropdown-toggle > .d-none.d-lg-inline, #top .pr-dropdown-box .pr-dropdown-button {color:rgb(175, 99, 201);}
+#top .light-link:hover, #top .pr-dropdown-toggle:hover, #top .pr-dropdown-toggle > .d-none.d-lg-inline:hover, #top .pr-dropdown-box .pr-dropdown-button:hover {color:rgb(185, 116, 212);}
+.pr-footer .white-link {color:rgb(255, 255, 255);}
+.pr-footer .white-link:hover {color:rgb(221, 117, 247);}
+.pr-footer .light-link, .pr-footer a.agree {color:rgb(66, 5, 117);}
+.pr-footer .light-link:hover, .pr-footer a.agree:hover {color:rgb(212, 116, 195);}
+:root {--pr-interactive-color:rgb(82, 187, 56);}
+.pr-module-item-price-old+.pr-module-item-price-new, .pr-product-price-new.red {color:rgb(213, 56, 61);}
+.light-theme body {background-color:rgb(246, 236, 255);}
+.light-theme .dark-text, .light-theme .content-block, .light-theme .dark-link:not(:hover) {color:rgb(0, 0, 0);}
+.light-theme .grey-text {color:rgb(37, 38, 41);}
+.light-theme .pr-header {background-color:rgb(196, 173, 241);}
+.light-theme .pr-footer {background-color:rgb(68, 32, 139);}
+.light-theme .pr-footer .grey-text, .light-theme .pr-footer-item-subscribe-text {color:rgb(255, 255, 255);}
+.light-theme .pr-footer-item-title {color:rgb(255, 255, 255);}
+.dark-theme body {background-color:rgb(20, 22, 58);}
+.dark-theme .dark-text, .dark-theme .content-block, .dark-theme .dark-link:not(:hover) {color:rgb(255, 255, 255);}
+.dark-theme .grey-text {color:rgb(157, 164, 174);}
+.dark-theme .pr-header {background-color:rgb(42, 39, 75);}
+.dark-theme .pr-footer {background-color:rgb(35, 30, 59);}
+.dark-theme .pr-footer .grey-text, .dark-theme .pr-footer-item-subscribe-text {color:rgb(157, 164, 174);}
+.dark-theme .pr-footer-item-title {color:rgb(255, 255, 255);}
