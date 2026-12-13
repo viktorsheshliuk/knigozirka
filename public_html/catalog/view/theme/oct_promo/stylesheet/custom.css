@@ -1,0 +1,95 @@
+/*
+ * Custom CSS (knigozirka)
+ * Добавлено вручную. Не перезаписывается настройками темы.
+ *
+ * Подключается в catalog/controller/octemplates/events/header.php
+ * (minifyStylesScripts) через addStylesheetIfItExists().
+ *
+ * ВАЖНО: при включённой оптимизации CSS этот файл попадает в общий
+ * бандл <md5>.css. После правок содержимого имя бандла НЕ меняется,
+ * поэтому нужно удалить сгенерированные бандлы:
+ *   Get-ChildItem 'c:\laragon\www\knigozirka\public_html\catalog\view\theme\oct_promo\stylesheet' -File |
+ *     Where-Object { $_.Name -match '^[0-9a-f]{32}\.(css|js)$' } | Remove-Item
+ * затем перезагрузить страницу с Ctrl+F5.
+ *
+ * Ограничения минификатора: не использовать многострочные/строчные
+ * комментарии внутри строковых значений (content: "..."), избегать
+ * повторяющихся пробелов в строках.
+ *
+ * Цвета темы: переменные --pr-primary-dark-color, --pr-primary-light-color,
+ * --pr-interactive-color и т.п. Учитывать обе темы: .light-theme / .dark-theme.
+ */
+
+/* --- Ваши правила ниже. Пример (замените/удалите): --- */
+/* Базовое состояние */
+.custom-read-more {
+    overflow: hidden;
+    position: relative;
+    /* Установите желаемую высоту здесь */
+    max-height: 250px; 
+    transition: max-height 0.3s ease;
+}
+
+/* Состояние, когда блок развернут */
+.custom-read-more.is-expanded {
+    max-height: none;
+}
+
+/* Градиент показывается только когда блок СВЕРНУТ (есть класс is-collapsed) */
+.custom-read-more.is-collapsed::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(transparent, #ffffff);
+    pointer-events: none; /* чтобы кнопка была кликабельна сквозь градиент */
+}
+.toggle-read-more{
+	background-color:unset;
+	padding-left:0;
+	margin-top: 10px;
+}
+
+ .my-categories-wall-items {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* 4 колонки на планшетах / средних экранах */
+@media (max-width: 1199.98px) {
+  .my-categories-wall-items {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 3 колонки на небольших экранах / крупных смартфонах */
+@media (max-width: 991.98px) {
+  .my-categories-wall-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 2 колонки на мобильных */
+@media (max-width: 575.98px) {
+  .my-categories-wall-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+.my-categories-wall-item {
+  display: block;
+  min-width: 0;
+}
+
+.my-categories-wall-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 600 / 800;
+  height: auto;
+  object-fit: cover;
+  border-radius: 10px;
+}

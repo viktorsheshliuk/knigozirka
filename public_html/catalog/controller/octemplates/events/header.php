@@ -395,6 +395,8 @@ class ControllerOCTemplatesEventsHeader extends Controller {
 			$this->document->addOctStyle('catalog/view/theme/oct_promo/js/swiper/swiper.min.css');
 		}
 
+		$this->addStylesheetIfItExists('oct_promo/stylesheet/custom.css');
+
 		$data['styles'] = $this->model_octemplates_widgets_oct_minify->octMinifyCss($this->document->getOctStyles());
 
 		$this->document->addOctScript('catalog/view/theme/oct_promo/js/jquery/jquery-3.6.0.min.js');

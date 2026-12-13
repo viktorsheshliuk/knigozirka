@@ -1,10 +1,10 @@
 {% if categories is not empty %}
-	<div class="pr-categories-wall mt-4">
+	<div class="my-categories-wall mt-4">
 		<div class="pr-page-title fw-700 dark-text mb-3">{{ heading_title }}</div>
-		<div class="pr-categories-wall-items d-flex gap-3 align-items-stretch">
+		<div class="my-categories-wall-items {#d-flex#} gap-3 {#align-items-stretch #}">
 			{% for category in categories %}
 				{% if category.children %}
-					<div class="pr-categories-wall-item pr-categories-wall-item-has-children content-block d-flex flex-column align-items-center gap-md-3 gap-lg-4">
+					{# <div class="pr-categories-wall-item pr-categories-wall-item-has-children content-block d-flex flex-column align-items-center gap-md-3 gap-lg-4">
 						{% if (category.thumb) %}
 							<img src="{{ category.thumb }}" alt="" width="{{ category.width }}" height="{{ category.height }}" loading="lazy" />
 						{% endif %}
@@ -18,13 +18,13 @@
 								{% endfor %}
 							</div>
 						</div>
-					</div>
+					</div> #}
 				{% else %}
-					<a href="{{ category.href }}" class="pr-categories-wall-item content-block d-flex flex-column align-items-center" title="{{ category.name }}">
+					<a href="{{ category.href }}" class="my-categories-wall-item {# content-block  d-flex flex-column align-items-center #}" title="{{ category.name }}">
 						{% if (category.thumb) %}
 						<img src="{{ category.thumb }}" alt="" width="{{ category.width }}" height="{{ category.height }}" />
 						{% endif %}
-						<span class="pr-categories-wall-item-title fsz-14 fw-700 lh-sm text-center">{{ category.name }}</span>
+						{# <span class="pr-categories-wall-item-title fsz-14 fw-700 lh-sm text-center">{{ category.name }}</span> #}
 					</a>
 				{% endif %}
 			{% endfor %}

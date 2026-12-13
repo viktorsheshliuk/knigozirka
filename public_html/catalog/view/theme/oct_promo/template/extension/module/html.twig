@@ -9,34 +9,5 @@
 	</div>
 </div>
 <style>
-/* Базовое состояние */
-.custom-read-more {
-    overflow: hidden;
-    position: relative;
-    /* Установите желаемую высоту здесь */
-    max-height: 250px; 
-    transition: max-height 0.3s ease;
-}
 
-/* Состояние, когда блок развернут */
-.custom-read-more.is-expanded {
-    max-height: none;
-}
-
-/* Градиент показывается только когда блок СВЕРНУТ (есть класс is-collapsed) */
-.custom-read-more.is-collapsed::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 60px;
-    background: linear-gradient(transparent, #ffffff);
-    pointer-events: none; /* чтобы кнопка была кликабельна сквозь градиент */
-}
-.toggle-read-more{
-	background-color:unset;
-	padding-left:0;
-	margin-top: 10px;
-}
 </style>	
