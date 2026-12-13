@@ -6,8 +6,8 @@
 		{% if oct_benefit.title[language_id] is defined and oct_benefit.title[language_id] %}
 			<div class="col-6 col-md-4 col-lg-2">
 				<div id="block{{ module }}-{{ key }}" class="pr-advantages-item content-block h-100">
-					<span class="pr-advantages-item-icon d-grid br-12 bg-grey p-1">
-						<img src="{{ oct_benefit.icon }}" alt="{{ oct_benefit.title[language_id] }}" width="30" height="30" loading="lazy">
+					<span class="pr-advantages-item-icon d-grid">
+						<img src="{{ oct_benefit.icon }}" alt="{{ oct_benefit.title[language_id] }}" width="100" height="100" loading="lazy">
 					</span>
 					{% if oct_benefit.link[language_id] is defined and oct_benefit.link[language_id] %}
 						<a href="{{ oct_benefit.link[language_id] }}" class="pr-advantages-item-title fw-700 dark-text mt-3 mb-2 lh-sm d-inline-block">{{ oct_benefit.title[language_id] }}</a>
