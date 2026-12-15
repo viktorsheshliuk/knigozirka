@@ -5,7 +5,11 @@
 
 class ModelExtensionTotalWayforpayFee extends Model {
 	public function getTotal($total) {
-		if (isset($this->session->data['payment_method']) && ($this->session->data['payment_method']['code'] == 'wayforpay')) {  
+		// в сессии способ оплаты бывает строкой (смарт-чекаут до валидации) или массивом ['code' => ...]
+		$payment_method = isset($this->session->data['payment_method']) ? $this->session->data['payment_method'] : '';
+		$payment_code = is_array($payment_method) ? (isset($payment_method['code']) ? $payment_method['code'] : '') : $payment_method;
+
+		if ($payment_code == 'wayforpay') {
 			$this->load->language('extension/total/wayforpay_fee');
 			
 			$percents = '';

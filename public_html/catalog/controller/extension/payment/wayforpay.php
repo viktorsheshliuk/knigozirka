@@ -36,7 +36,10 @@ class ControllerExtensionPaymentWayforpay extends Controller
 
         $order_id = isset($this->session->data['order_id']) ? (int)$this->session->data['order_id'] : 0;
 
-        if (!$order_id || !isset($this->session->data['payment_method']['code']) || $this->session->data['payment_method']['code'] != 'wayforpay') {
+        $payment_method = isset($this->session->data['payment_method']) ? $this->session->data['payment_method'] : '';
+        $payment_code = is_array($payment_method) ? (isset($payment_method['code']) ? $payment_method['code'] : '') : $payment_method;
+
+        if (!$order_id || $payment_code != 'wayforpay') {
             $this->model_extension_payment_wayforpay->log('CONFIRM_SKIPPED', $order_id, 'no session order or payment method is not wayforpay');
             $this->response->redirect($this->url->link('checkout/checkout', '', true));
         }
