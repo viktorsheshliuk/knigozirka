@@ -16,6 +16,10 @@
     <div id="content" class="{{ class }}">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       {{ text_message }}
+      {% if pay_url %}
+      <p><strong>{{ text_wayforpay_info }}</strong></p>
+      <p><a href="{{ pay_url }}" class="btn btn-success btn-lg">{{ button_wayforpay_pay }}</a></p>
+      {% endif %}
       <div class="buttons">
         <div class="pull-right"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
       </div>

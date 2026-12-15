@@ -1,0 +1,33 @@
+<div class="well well-sm">
+  <p>
+    {% if is_paid %}
+      <span class="label label-success">{{ text_order_paid }}</span>
+    {% elseif is_pending %}
+      <span class="label label-warning">{{ text_order_pending }}</span>
+    {% else %}
+      <span class="label label-default">{{ text_order_other }}</span>
+    {% endif %}
+  </p>
+  <label for="wayforpay-pay-url"><strong>{{ text_order_pay_link }}</strong></label>
+  <div class="input-group">
+    <input type="text" id="wayforpay-pay-url" value="{{ pay_url }}" class="form-control" readonly onclick="this.select();" />
+    <span class="input-group-btn">
+      <button type="button" class="btn btn-primary" onclick="var i=document.getElementById('wayforpay-pay-url');i.select();document.execCommand('copy');"><i class="fa fa-copy"></i> {{ button_copy }}</button>
+      <a href="{{ pay_url }}" target="_blank" class="btn btn-default"><i class="fa fa-external-link"></i> {{ button_open }}</a>
+    </span>
+  </div>
+  <p class="help-block">{{ text_order_pay_link_help }}</p>
+</div>
+<h4>{{ text_order_attempts }}</h4>
+{% if attempts %}
+<table class="table table-bordered table-condensed">
+  <thead><tr><td>orderReference</td><td>Сума</td><td>Статус</td><td>Створено</td><td>Оновлено</td></tr></thead>
+  <tbody>
+  {% for attempt in attempts %}
+    <tr><td>{{ attempt.order_reference }}</td><td>{{ attempt.amount }}</td><td>{{ attempt.status ?: '—' }}</td><td>{{ attempt.date_added }}</td><td>{{ attempt.date_modified }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="text-muted">{{ text_order_no_attempts }}</p>
+{% endif %}

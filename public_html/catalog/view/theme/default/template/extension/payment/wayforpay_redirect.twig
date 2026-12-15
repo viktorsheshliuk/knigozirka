@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex,nofollow">
+    <title>WayForPay</title>
+</head>
+<body style="font-family: Arial, sans-serif; text-align: center; padding-top: 80px;">
+<p>{{ text_redirect }}</p>
+<form id="wayforpay_submit" name="wayforpay_submit" action="{{ action|e('html_attr') }}" method="POST" accept-charset="utf-8">
+    {% for key, value in fields %}
+        <input type="hidden" name="{{ key|e('html_attr') }}" value="{{ value|e('html_attr') }}"/>
+    {% endfor %}
+    {% for value in prod_name %}
+        <input type="hidden" name="productName[]" value="{{ value|e('html_attr') }}"/>
+    {% endfor %}
+    {% for value in prod_price %}
+        <input type="hidden" name="productPrice[]" value="{{ value|e('html_attr') }}"/>
+    {% endfor %}
+    {% for value in prod_count %}
+        <input type="hidden" name="productCount[]" value="{{ value|e('html_attr') }}"/>
+    {% endfor %}
+    <noscript><input type="submit" value="{{ button_pay|e('html_attr') }}"/></noscript>
+</form>
+<script>document.getElementById('wayforpay_submit').submit();</script>
+</body>
+</html>

@@ -66,6 +66,27 @@ class ControllerCheckoutSuccess extends Controller {
 			$data['text_message'] = sprintf($this->language->get('text_guest'), $this->url->link('information/contact'));
 		}
 
+		// WayForPay: заказ создан, но ещё не оплачен — показываем кнопку «Оплатити замовлення»
+		$data['pay_url'] = '';
+
+		if (!empty($this->session->data['last_order_id'])) {
+			$this->load->model('checkout/order');
+
+			$order_info = $this->model_checkout_order->getOrder($this->session->data['last_order_id']);
+
+			if ($order_info && $order_info['payment_code'] == 'wayforpay') {
+				$this->load->model('extension/payment/wayforpay');
+
+				if ($order_info['order_status_id'] == $this->model_extension_payment_wayforpay->getPendingStatusId()) {
+					$this->load->language('extension/payment/wayforpay');
+
+					$data['pay_url'] = $this->model_extension_payment_wayforpay->getPayUrl($order_info['order_id']);
+					$data['text_wayforpay_info'] = $this->language->get('text_wayforpay_info');
+					$data['button_wayforpay_pay'] = $this->language->get('button_wayforpay_pay');
+				}
+			}
+		}
+
 		$data['continue'] = $this->url->link('common/home');
 
 		$data['column_left'] = $this->load->controller('common/column_left');

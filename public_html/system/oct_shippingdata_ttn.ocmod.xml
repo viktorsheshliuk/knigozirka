@@ -271,12 +271,12 @@
                 <!-- OCT SMS Notify -->
                 {% if can_edit %}
                     {% if not oct_sms_status %}
-                        <button type="button"
+                       <!-- <button type="button"
                                 class="btn btn-success btn-xs btn-alert-sms" 
                                 data-toggle="tooltip"
                                 title="{{ button_send_sms }}">
                             <i class="fa fa-sms" aria-hidden="true"></i>
-                        </button>
+                        </button> -->
                     {% else %} 
                         <button type="button"
                                 class="btn btn-success btn-xs btn-send-ttn"

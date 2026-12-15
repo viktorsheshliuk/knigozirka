@@ -40,6 +40,9 @@
 	{% endif %}
     {% if show_address_fields %}
     <div id="shipping-address-block" class="shipping-address-block mt-3" style="display: none;">
+        {% if np_state %}
+        <div id="np-state" class="d-none" data-type="{{ np_state.type|e('html_attr') }}" data-city-ref="{{ np_state.city_ref|e('html_attr') }}" data-cn-ref="{{ np_state.cn_ref|e('html_attr') }}" data-text-city="{{ np_state.text_city|e('html_attr') }}" data-text-city-hint="{{ np_state.text_city_hint|e('html_attr') }}" data-text-department="{{ np_state.text_department|e('html_attr') }}" data-text-parcelbox="{{ np_state.text_parcelbox|e('html_attr') }}" data-text-choose-city="{{ np_state.text_choose_city|e('html_attr') }}" data-text-not-found="{{ np_state.text_not_found|e('html_attr') }}" data-text-courier-address="{{ np_state.text_courier_address|e('html_attr') }}"></div>
+        {% endif %}
         {% if user_logged %}
         <div class="shipping-address-selection">
             {% if not is_pickup %}
@@ -612,4 +615,5 @@
 
 <script>
     moveAddressBlock();
+    if (window.npInit) { window.npInit(); }
 </script>

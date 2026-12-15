@@ -1,0 +1,20 @@
+{{ header }}
+<div id="wayforpay-message" class="container-xl flex-grow-1">
+	<main>
+		<div class="content-top-box">{{ content_top }}</div>
+		<div class="row g-3 g-xxl-4">
+			{{ column_left }}
+			<div id="content" class="col-xl-12">
+				<div class="content-block">
+					<div class="pr-page-title mb-3 mb-xl-4 pb-3 pb-xl-4 border-bottom d-flex align-items-center gap-3">
+						<h1>{{ heading_title }}</h1>
+					</div>
+					<a href="{{ continue }}" class="button button-primary">{{ button_continue }}</a>
+				</div>
+			</div>
+			{{ column_right }}
+		</div>
+		{{ content_bottom }}
+	</main>
+</div>
+{{ footer }}

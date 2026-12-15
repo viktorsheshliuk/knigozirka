@@ -6,6 +6,123 @@
  */
 
 class ControllerCheckoutOctSmartcheckout extends Controller {
+    // Способи доставки «Нова Пошта»: код у чекауті => необхідність вибору відділення/поштомата
+    private $novaposhta_methods = array(
+        'novaposhta.department' => true,
+        'novaposhta.parcelbox'  => true,
+        'novaposhta.courier'    => false
+    );
+
+    public function __construct($registry) {
+        parent::__construct($registry);
+
+        $this->injectNovaposhtaFields();
+    }
+
+    /**
+     * Для методів Нової Пошти задаємо набір полів доставки (місто + відділення/адреса),
+     * якщо вони не налаштовані в адмінці OCT Smart Checkout. Так валідація та шаблони
+     * працюють без ручного налаштування (в т.ч. на проді).
+     */
+    private function injectNovaposhtaFields() {
+        $settings = $this->config->get('oct_smart_checkout_data');
+
+        if (!is_array($settings) || !$this->config->get('shipping_novaposhta_status')) {
+            return;
+        }
+
+        $language_ids = array();
+
+        $this->load->model('localisation/language');
+
+        foreach ($this->model_localisation_language->getLanguages() as $language) {
+            $language_ids[] = $language['language_id'];
+        }
+
+        $make_field = function ($type) use ($language_ids) {
+            $localization = array();
+
+            foreach ($language_ids as $language_id) {
+                $localization[$language_id] = array('name' => '', 'placeholder' => '', 'error_text' => '');
+            }
+
+            return array(
+                'required'        => '1',
+                'display'         => 'all',
+                'sort_order'      => '0',
+                'status'          => 'on',
+                'custom_field'    => '0',
+                'custom_field_id' => '',
+                'type'            => $type,
+                'localization'    => $localization,
+                'merge_field'     => ''
+            );
+        };
+
+        // 'novaposhta' — для залогінених клієнтів (код групи методу береться до крапки)
+        $keys = array('novaposhta', 'novaposhta-department', 'novaposhta-parcelbox', 'novaposhta-courier');
+
+        foreach ($keys as $key) {
+            if (!isset($settings['delivery']['fields'][$key])) {
+                $settings['delivery']['fields'][$key] = array(
+                    'city'      => $make_field('text'),
+                    'address_1' => $make_field('text')
+                );
+            }
+        }
+
+        $this->config->set('oct_smart_checkout_data', $settings);
+    }
+
+    private function isNovaposhtaCode($code) {
+        return is_string($code) && isset($this->novaposhta_methods[$code]);
+    }
+
+    private function cleanRef($value) {
+        $value = is_string($value) ? trim($value) : '';
+
+        return preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i', $value) ? strtolower($value) : '';
+    }
+
+    /**
+     * Перевірка вибраних міста та відділення Нової Пошти за довідниками
+     */
+    private function validateNovaposhta() {
+        $json = array();
+
+        $code = isset($this->request->post['shipping_method']) ? (string)$this->request->post['shipping_method'] : '';
+
+        if (!$this->isNovaposhtaCode($code)) {
+            return $json;
+        }
+
+        $this->load->language('extension/shipping/novaposhta');
+
+        $city_ref = $this->cleanRef(isset($this->request->post['novaposhta_city_ref']) ? $this->request->post['novaposhta_city_ref'] : '');
+
+        if (!$city_ref || !$this->db->query("SELECT Ref FROM " . DB_PREFIX . "novaposhta_cities WHERE Ref = '" . $this->db->escape($city_ref) . "' LIMIT 1")->num_rows) {
+            $json['error']['city'] = $this->language->get('error_novaposhta_city');
+
+            return $json;
+        }
+
+        if ($this->novaposhta_methods[$code]) {
+            $cn_ref = $this->cleanRef(isset($this->request->post['novaposhta_cn_ref']) ? $this->request->post['novaposhta_cn_ref'] : '');
+            $postomat = ($code == 'novaposhta.parcelbox');
+
+            $found = $cn_ref && $this->db->query("SELECT Ref FROM " . DB_PREFIX . "novaposhta_departments
+                WHERE Ref = '" . $this->db->escape($cn_ref) . "'
+                AND CityRef = '" . $this->db->escape($city_ref) . "'
+                AND TypeOfWarehouse " . ($postomat ? "=" : "<>") . " 'f9316480-5f2d-425d-bc2c-ac7cd29decf0' LIMIT 1")->num_rows;
+
+            if (!$found) {
+                $json['error']['address_1'] = $this->language->get($postomat ? 'error_novaposhta_parcelbox' : 'error_novaposhta_department');
+            }
+        }
+
+        return $json;
+    }
+
     public function index() {
         $data = [];
 
@@ -272,6 +389,10 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
 
         $this->document->addStyle('catalog/view/theme/oct_promo/stylesheet/intlTelInput.css');
         $this->document->addScript('catalog/view/theme/oct_promo/js/intlTelInput.min.js');
+
+        if ($this->config->get('shipping_novaposhta_status')) {
+            $this->document->addScript('catalog/view/theme/oct_promo/js/novaposhta_checkout.js?v=2');
+        }
 
         $data['column_left']    = $this->load->controller('common/column_left');
         $data['column_right']   = $this->load->controller('common/column_right');
@@ -853,6 +974,12 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
             $json['error']['shipping_warning'] = $this->language->get('error_shipping');
         }
 
+        $np_json = $this->validateNovaposhta();
+
+        if (isset($np_json['error'])) {
+            $json['error'] = isset($json['error']) ? array_merge($json['error'], $np_json['error']) : $np_json['error'];
+        }
+
         if (!isset($json['error'])) {
             $this->session->data['checkout_form_validated'] = true;
             $oct_sms_settings = $this->config->get('oct_sms_settings');
@@ -890,6 +1017,13 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
                 'city'       => 'text',
                 'postcode'   => 'text',
             ];
+
+            // Нова Пошта: ref міста та відділення (UUID) — зберігаємо, щоб вибір не губився при перерисовці блоків
+            foreach (array('novaposhta_city_ref', 'novaposhta_cn_ref') as $np_field) {
+                if (isset($this->request->post[$np_field])) {
+                    $this->session->data['oct_form_data'][$np_field] = $this->cleanRef($this->request->post[$np_field]);
+                }
+            }
 
             foreach ($allowed as $field => $type) {
                 if (isset($this->request->post[$field])) {
@@ -1540,6 +1674,30 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
 
         $data['show_address_fields'] = !empty($data['delivery_fields_choice']) || !empty($data['delivery_fields_input']);
         $data['delivery_fields'] = $delivery_fields;
+
+        // Нова Пошта: стан віджета вибору міста/відділення (JS novaposhta_checkout.js)
+        $data['np_state'] = array();
+
+        $np_selected = !empty($this->request->post['shipping_method']) ? (string)$this->request->post['shipping_method'] : (isset($this->session->data['shipping_method']['code']) ? (string)$this->session->data['shipping_method']['code'] : '');
+
+        if ($this->isNovaposhtaCode($np_selected) && $this->config->get('shipping_novaposhta_status')) {
+            $this->load->language('extension/shipping/novaposhta');
+
+            $np_form = isset($this->session->data['oct_form_data']) ? $this->session->data['oct_form_data'] : array();
+
+            $data['np_state'] = array(
+                'type'                => substr($np_selected, strlen('novaposhta.')),
+                'city_ref'            => isset($np_form['novaposhta_city_ref']) ? $np_form['novaposhta_city_ref'] : '',
+                'cn_ref'              => isset($np_form['novaposhta_cn_ref']) ? $np_form['novaposhta_cn_ref'] : '',
+                'text_city'           => $this->language->get('text_np_city'),
+                'text_city_hint'      => $this->language->get('text_np_city_hint'),
+                'text_department'     => $this->language->get('text_np_department'),
+                'text_parcelbox'      => $this->language->get('text_np_parcelbox'),
+                'text_choose_city'    => $this->language->get('text_np_choose_city'),
+                'text_not_found'      => $this->language->get('text_np_not_found'),
+                'text_courier_address' => $this->language->get('text_np_courier_address')
+            );
+        }
 
         if (!isset($shipping_address['country_id']) || !$shipping_address['country_id']) {
             $shipping_address['country_id'] = (int)$this->config->get('config_country_id');
@@ -3368,6 +3526,23 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
                 $order_data['accept_language'] = $this->request->server['HTTP_ACCEPT_LANGUAGE'];
             } else {
                 $order_data['accept_language'] = '';
+            }
+
+            // Нова Пошта: місто/відділення з форми + ref-и для ТТН
+            if ($this->isNovaposhtaCode($order_data['shipping_code'])) {
+                $np_city = isset($this->request->post['city']) ? trim(strip_tags($this->request->post['city'])) : '';
+                $np_address = isset($this->request->post['address_1']) ? trim(strip_tags($this->request->post['address_1'])) : '';
+
+                if ($np_city !== '') {
+                    $order_data['shipping_city'] = utf8_substr($np_city, 0, 128);
+                }
+
+                if ($np_address !== '') {
+                    $order_data['shipping_address_1'] = utf8_substr($np_address, 0, 128);
+                }
+
+                $order_data['novaposhta_city_ref'] = $this->cleanRef(isset($this->request->post['novaposhta_city_ref']) ? $this->request->post['novaposhta_city_ref'] : '');
+                $order_data['novaposhta_cn_ref'] = $this->novaposhta_methods[$order_data['shipping_code']] ? $this->cleanRef(isset($this->request->post['novaposhta_cn_ref']) ? $this->request->post['novaposhta_cn_ref'] : '') : '';
             }
 
             $this->load->model('checkout/order');
