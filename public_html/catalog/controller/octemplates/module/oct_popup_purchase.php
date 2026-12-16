@@ -1043,6 +1043,9 @@ class ControllerOCTemplatesModuleOctPopupPurchase extends Controller {
 
 		$json['success'] = sprintf($this->language->get('text_success_order'), $order_id);
 
+		// Google Tag Manager: данные события purchase (пусто, если модуль выключен)
+		$json['gtm'] = $this->load->controller('extension/analytics/google_tag_manager/getOrderEvents', $order_id);
+
 		unset($this->session->data['sms_verification_id']);
 		unset($this->session->data['validated_phone']);
 

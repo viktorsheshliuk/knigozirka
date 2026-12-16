@@ -745,6 +745,10 @@ function updatePurchasePrice() {
 					$(".pr-popup-success").removeClass("d-none");
 					$('#quickOrderModal .modal-dialog').removeClass('wide');
 
+					if (window.gtmPurchase && json.gtm) {
+						window.gtmPurchase(json.gtm);
+					}
+
 					{% if oct_analytics_google_ecommerce is defined and oct_analytics_google_ecommerce is not empty %}
 					if (typeof gtag != 'undefined' && json.ecommerce) {
 						gtag('event', 'purchase', json.ecommerce);
@@ -890,6 +894,10 @@ function updatePurchasePrice() {
 					prNotify('danger', errorOption);
 				} else {
 					if (json.success) {
+						if (window.gtmPurchase && json.gtm) {
+							window.gtmPurchase(json.gtm);
+						}
+
 						{% if oct_analytics_google_ecommerce is defined and oct_analytics_google_ecommerce is not empty %}
 						if (typeof gtag != 'undefined' && json.ecommerce) {
 							gtag('event', 'purchase', json.ecommerce);
