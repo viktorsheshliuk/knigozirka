@@ -2863,6 +2863,22 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
             }
         }
 
+        // Если «Сума» и «Разом» совпадают — показываем только «Разом»
+        $subTotalKey = null;
+        $totalKeyView = null;
+        foreach ($data['totals'] as $k => $t) {
+            if ($t['code'] === 'sub_total') {
+                $subTotalKey = $k;
+            } elseif ($t['code'] === 'total') {
+                $totalKeyView = $k;
+            }
+        }
+        if ($subTotalKey !== null && $totalKeyView !== null
+            && round($data['totals'][$subTotalKey]['value'], 2) === round($data['totals'][$totalKeyView]['value'], 2)) {
+            unset($data['totals'][$subTotalKey]);
+            $data['totals'] = array_values($data['totals']);
+        }
+
         $data['continue'] = $this->url->link('common/home');
         $data['action']   = $this->url->link('checkout/cart');
         $data['checkout'] = $this->url->link('checkout/oct_smartcheckout', '', 'SSL');
