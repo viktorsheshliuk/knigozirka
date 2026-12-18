@@ -538,9 +538,12 @@
                     mask = defaultMasks[countryData.iso2];
                 }
 
-                // Украина: код показывается как +38, поэтому ведущий 0 входит в маску
-                if (countryData.iso2 === 'ua') {
-                    mask = '099 999 99 99';
+                // Украина: код показывается как +38.
+                // Клиенты вводят номер с нуля (0675783877), поэтому в маске 10 цифр,
+                // а в подсказке (placeholder) ведущий 0 не показываем.
+                const isUaMask = countryData.iso2 === 'ua';
+                if (isUaMask) {
+                    mask = '999 999 99 99';
                 }
                 
                 if (!mask) {
@@ -561,6 +564,14 @@
                 
                 $(telInput).inputmask({
                     mask: mask,
+                    onBeforePaste: function(pastedValue) {
+                        if (!isUaMask) return pastedValue;
+                        let d = String(pastedValue).replace(/\D/g, '');
+                        if (d.length >= 12 && d.indexOf('380') === 0) {
+                            d = '0' + d.substring(3);
+                        }
+                        return d;
+                    },
                     clearMaskOnLostFocus: false,
                     showMaskOnHover: false,
                     placeholder: '_',
@@ -575,7 +586,11 @@
                     }
                 });
                 
-                const placeholderText = mask.replace(/9/g, '_');
+                let placeholderText = mask.replace(/[9#]/g, '_');
+                if (isUaMask) {
+                    // 10 цифр в маске, но подсказка без нуля: "___ ___ __ __"
+                    placeholderText = '___ ___ __ __';
+                }
                 telInput.setAttribute('placeholder', placeholderText);
             };
             
