@@ -120,6 +120,7 @@
 
 	<link rel="stylesheet" href="catalog/view/theme/oct_promo/stylesheet/intlTelInput.css" />
 	<script src="catalog/view/theme/oct_promo/js/intlTelInput.min.js"></script>
+	<script src="catalog/view/theme/oct_promo/js/ua_phone.js"></script>
 
 	<script>
 	if (typeof foundCheaperUrl === 'undefined') {
@@ -232,6 +233,7 @@
 				rawValue = rawValue.substring(0, 15);
 			}
 			
+			if (window.UaPhone && UaPhone.isUa(cheaperIti)) return UaPhone.full(rawValue);
 			return rawValue ? '+' + dialCode + rawValue : '';
 		}
 	}
@@ -278,6 +280,8 @@
 			}
 
 			cheaperIti = window.intlTelInput(telInput, itiOptions);
+			UaPhone.label(telInput, cheaperIti);
+			setTimeout(function() { UaPhone.label(telInput, cheaperIti); }, 350);
 
 			const applyCheaperInputMask = function() {
 				if (typeof $.fn.inputmask === 'undefined') {
@@ -323,12 +327,15 @@
 					}
 				}
 				
+				mask = UaPhone.mask(countryData.iso2, mask);
+
 				if ($(telInput).inputmask) {
 					$(telInput).inputmask('remove');
 				}
 				
 				$(telInput).inputmask({
 					mask: mask,
+					onBeforePaste: UaPhone.onBeforePaste(countryData.iso2),
 					clearMaskOnLostFocus: false,
 					showMaskOnHover: false,
 					placeholder: '_',
@@ -343,7 +350,7 @@
 					}
 				});
 				
-				const placeholderText = mask.replace(/9/g, '_');
+				const placeholderText = UaPhone.placeholder(countryData.iso2, mask);
 				telInput.setAttribute('placeholder', placeholderText);
 			};
 			
@@ -362,6 +369,7 @@
 			});
 
 			telInput.addEventListener('countrychange', function() {
+				UaPhone.label(telInput, cheaperIti);
 				applyCheaperInputMask();
 				updateCheaperHiddenPhoneField();
 			});

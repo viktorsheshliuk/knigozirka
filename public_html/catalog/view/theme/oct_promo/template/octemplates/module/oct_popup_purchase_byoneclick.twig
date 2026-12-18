@@ -1,6 +1,7 @@
 {% if oct_byoneclick_status is defined and oct_byoneclick_status %}
 <link rel="stylesheet" href="catalog/view/theme/oct_promo/stylesheet/intlTelInput.css" />
 <script src="catalog/view/theme/oct_promo/js/intlTelInput.min.js"></script>
+<script src="catalog/view/theme/oct_promo/js/ua_phone.js"></script>
 <div class="pr-buyoneclick p-0">
     <span class="dark-text fsz-14 fw-700">{{ oct_product_oneclick }}</span>
     <form action="javascript:;" id="oct_purchase_byoneclick_form{{ oct_byoneclick_page }}" method="post" class="d-flex flex-column flex-lg-row align-items-stretch gap-3 mt-2">
@@ -73,7 +74,9 @@
                     rawValue = rawValue.substring(0, 15);
                 }
                 
-                const fullNumber = rawValue ? '+' + dialCode + rawValue : '';
+                const fullNumber = UaPhone.isUa(config.itiInstance)
+                    ? UaPhone.full(rawValue)
+                    : (rawValue ? '+' + dialCode + rawValue : '');
                 const hiddenField = document.querySelector('#one_click_telephone_' + pageId);
                 if (hiddenField) {
                     hiddenField.value = fullNumber;
@@ -127,9 +130,12 @@
                     }
                 }
 
+                mask = UaPhone.mask(countryCode, mask);
+
                 $(telInput).inputmask('remove');
                 $(telInput).inputmask({
                     mask: mask,
+                    onBeforePaste: UaPhone.onBeforePaste(countryCode),
                     clearMaskOnLostFocus: false,
                     onincomplete: function() {
                         updatePhoneField(pageId);
@@ -142,7 +148,7 @@
                     }
                 });
 
-                const placeholderText = mask.replace(/9/g, '_');
+                const placeholderText = UaPhone.placeholder(countryCode, mask);
                 telInput.setAttribute('placeholder', placeholderText);
             }
 
@@ -176,12 +182,17 @@
                 }
 
                 config.itiInstance = window.intlTelInput(telInput, itiOptions);
+                UaPhone.label(telInput, config.itiInstance);
+                setTimeout(function() { UaPhone.label(telInput, config.itiInstance); }, 350);
                 applyInputMask(pageId);
 
                 const hiddenField = document.querySelector('#one_click_telephone_' + pageId);
                 if (hiddenField && hiddenField.value) {
                     const phoneNumber = hiddenField.value;
-                    if (config.itiInstance.isValidNumber()) {
+                    if (UaPhone.restore(telInput, config.itiInstance, phoneNumber)) {
+                        applyInputMask(pageId);
+                        updatePhoneField(pageId);
+                    } else if (config.itiInstance.isValidNumber()) {
                         config.itiInstance.setNumber(phoneNumber);
                         applyInputMask(pageId);
                         updatePhoneField(pageId);
@@ -199,6 +210,7 @@
                 });
 
                 telInput.addEventListener('countrychange', function() {
+                    UaPhone.label(telInput, config.itiInstance);
                     applyInputMask(pageId);
                     updatePhoneField(pageId);
                 });

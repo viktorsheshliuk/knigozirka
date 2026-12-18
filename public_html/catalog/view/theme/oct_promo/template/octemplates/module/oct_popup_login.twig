@@ -452,6 +452,7 @@ $(document).ready(function() {
 {% if phone_masks is defined and phone_masks is not empty %}
 <link rel="stylesheet" href="catalog/view/theme/oct_promo/stylesheet/intlTelInput.css" />
 <script src="catalog/view/theme/oct_promo/js/intlTelInput.min.js"></script>
+<script src="catalog/view/theme/oct_promo/js/ua_phone.js"></script>
 
 <script>
 if (typeof loginIti === 'undefined') {
@@ -500,6 +501,7 @@ if (typeof getLoginFullPhoneNumber === 'undefined') {
       rawValue = rawValue.substring(0, 15);
     }
     
+    if (window.UaPhone && UaPhone.isUa(loginIti)) return UaPhone.full(rawValue);
     return rawValue ? '+' + dialCode + rawValue : '';
   }
 }
@@ -546,6 +548,8 @@ if (typeof initLoginIntlTelInput === 'undefined') {
       }
 
       loginIti = window.intlTelInput(telInput, itiOptions);
+      UaPhone.label(telInput, loginIti);
+      setTimeout(function() { UaPhone.label(telInput, loginIti); }, 350);
 
       const applyLoginInputMask = function() {
         if (typeof $.fn.inputmask === 'undefined') {
@@ -591,12 +595,15 @@ if (typeof initLoginIntlTelInput === 'undefined') {
           }
         }
         
+        mask = UaPhone.mask(countryData.iso2, mask);
+
         if ($(telInput).inputmask) {
           $(telInput).inputmask('remove');
         }
         
         $(telInput).inputmask({
           mask: mask,
+          onBeforePaste: UaPhone.onBeforePaste(countryData.iso2),
           clearMaskOnLostFocus: false,
           showMaskOnHover: false,
           placeholder: '_',
@@ -614,7 +621,7 @@ if (typeof initLoginIntlTelInput === 'undefined') {
         // Оновлюємо прихований input з кодом країни
         $('#country-code').val(countryData.iso2);
         
-        const placeholderText = mask.replace(/9/g, '_');
+        const placeholderText = UaPhone.placeholder(countryData.iso2, mask);
         telInput.setAttribute('placeholder', placeholderText);
       };
       
@@ -633,6 +640,7 @@ if (typeof initLoginIntlTelInput === 'undefined') {
       });
 
       telInput.addEventListener('countrychange', function() {
+        UaPhone.label(telInput, loginIti);
         applyLoginInputMask();
         updateLoginHiddenPhoneField();
       });
