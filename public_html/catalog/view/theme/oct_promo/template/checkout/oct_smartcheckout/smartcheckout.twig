@@ -388,12 +388,60 @@
         const selectedCountryData = iti.getSelectedCountryData();
         const dialCode = selectedCountryData.dialCode || '';
         let rawValue = telInput.value.replace(/\D/g, '');
-        
+
         if (rawValue.length > 15) {
             rawValue = rawValue.substring(0, 15);
         }
-        
+
+        // Украина: в поле показывается "+38", клиент вводит 0XX XXX XX XX.
+        // Наружу всегда отдаём канонический +380XXXXXXXXX.
+        if (selectedCountryData.iso2 === 'ua') {
+            let d = rawValue;
+            if (d.length >= 12 && d.indexOf('380') === 0) {
+                d = d.substring(3);
+            } else if (d.charAt(0) === '0') {
+                d = d.substring(1);
+            }
+            d = d.substring(0, 9);
+            return d ? '+380' + d : '';
+        }
+
         return rawValue ? '+' + dialCode + rawValue : '';
+    }
+
+    // Показывать "+38" вместо "+380" для Украины
+    function updateDialCodeLabel() {
+        const telInput = document.querySelector('#telephone');
+        if (!telInput || !iti) return;
+        const wrap = telInput.closest('.iti');
+        if (!wrap) return;
+        const label = wrap.querySelector('.iti__selected-dial-code');
+        if (!label) return;
+
+        const data = iti.getSelectedCountryData();
+        label.textContent = '+' + (data.iso2 === 'ua' ? '38' : data.dialCode);
+
+        const container = wrap.querySelector('.iti__country-container');
+        if (container && container.offsetWidth) {
+            telInput.style.paddingLeft = (container.offsetWidth + 6) + 'px';
+        }
+    }
+
+    // Вставить сохранённый номер в поле (для Украины: +380501234567 -> 0501234567)
+    function restoreTelephone(value) {
+        const telInput = document.querySelector('#telephone');
+        if (!telInput || !iti || !value) return;
+
+        const digits = String(value).replace(/\D/g, '');
+        if (iti.getSelectedCountryData().iso2 === 'ua' && digits.indexOf('380') === 0) {
+            telInput.value = '0' + digits.substring(3);
+            if (typeof $.fn.inputmask !== 'undefined' && telInput.inputmask) {
+                $(telInput).trigger('input');
+            }
+        } else {
+            iti.setNumber(value);
+        }
+        updateDialCodeLabel();
     }
 
     function updateHiddenPhoneField() {
@@ -444,13 +492,16 @@
 
             iti = window.intlTelInput(telInput, itiOptions);
 
-            if (savedTelephoneValue) {
-                iti.setNumber(savedTelephoneValue);
-            }
-            
             if (savedCountryCode) {
                 iti.setCountry(savedCountryCode);
             }
+
+            if (savedTelephoneValue) {
+                restoreTelephone(savedTelephoneValue);
+            }
+
+            updateDialCodeLabel();
+            setTimeout(updateDialCodeLabel, 350);
 
             const applyInputMask = function() {
                 if (typeof $.fn.inputmask === 'undefined') {
@@ -485,6 +536,11 @@
                     };
                     
                     mask = defaultMasks[countryData.iso2];
+                }
+
+                // Украина: код показывается как +38, поэтому ведущий 0 входит в маску
+                if (countryData.iso2 === 'ua') {
+                    mask = '099 999 99 99';
                 }
                 
                 if (!mask) {
@@ -542,7 +598,8 @@
                 savedCountryCode = countryData.iso2;
                 
                 applyInputMask();
-                
+                updateDialCodeLabel();
+
                 savedTelephoneValue = updateHiddenPhoneField();
             });
 
@@ -659,11 +716,10 @@
                         initIntlTelInput();
                         if (savedTelephoneValue) {
                             const telInput = document.querySelector('#telephone');
-                            if (telInput) {
+                            if (telInput && iti) {
+                                restoreTelephone(savedTelephoneValue);
+                            } else if (telInput) {
                                 telInput.value = savedTelephoneValue;
-                                if (iti) {
-                                    iti.setNumber(savedTelephoneValue);
-                                }
                             }
                         }
                     }, 100);
@@ -1287,7 +1343,7 @@
                         if (savedTelephoneValue) {
                             const telInput = document.querySelector('#telephone');
                             if (telInput && iti) {
-                                iti.setNumber(savedTelephoneValue);
+                                restoreTelephone(savedTelephoneValue);
                             }
                         }
                     }, 100);
