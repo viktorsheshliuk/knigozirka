@@ -41,6 +41,12 @@
 			var carouselSwiper = new Swiper('#pr-carousel-{{ module }}', {
 				slidesPerView: 2,
 				spaceBetween: 16,
+				loop: true,
+				autoplay: {
+					delay: 3000,
+					disableOnInteraction: false,
+					pauseOnMouseEnter: true,
+				},
 				navigation: {
 					nextEl: '.swiper-button-next',
 					prevEl: '.swiper-button-prev',
