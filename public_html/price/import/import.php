@@ -756,9 +756,13 @@ function import_feed() {
         // Скачиваем главное изображение
         $main_image = !empty($images) ? $images[0] : '';
 
+        // По умолчанию сегодня (только для новых товаров); для существующих
+        // date_available обновляется, лишь если дата пришла из фида
         $date_available = date('Y-m-d');
-        if (isset($params['Дата появления'])) {
+        $date_from_feed = false;
+        if (isset($params['Дата появления']) && $params['Дата появления'] !== '' && strtotime($params['Дата появления']) !== false) {
             $date_available = date('Y-m-d', strtotime($params['Дата появления']));
+            $date_from_feed = true;
         }
 
         $batch_data[] = [
@@ -788,6 +792,7 @@ function import_feed() {
             'width' => $width,
             'height' => $height,
             'date_available' => $date_available,
+            'date_from_feed' => $date_from_feed,
             'attributes' => $attributes,
         ];
 
@@ -855,7 +860,7 @@ function process_batch($batch, &$existing_products, $languages) {
                 width = '" . (float)$item['width'] . "',
                 height = '" . (float)$item['height'] . "',
                 status = '" . (int)$item['status'] . "',
-                date_available = '" . esc($item['date_available']) . "',
+                " . ($item['date_from_feed'] ? "date_available = '" . esc($item['date_available']) . "'," : "") . "
                 date_modified = NOW()
                 WHERE product_id = '" . (int)$product_id . "'");
 
