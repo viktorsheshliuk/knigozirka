@@ -869,12 +869,10 @@ function process_batch($batch, &$existing_products, $languages) {
 
             q("UPDATE " . DB_PREFIX . "product_description SET 
                 name = '" . $name_esc . "',
-                description = '" . $desc_esc . "',
-                meta_title = '" . $meta_title_esc . "',
-                meta_description = '" . $meta_desc_esc . "',
-                meta_h1 = '" . $meta_h1_esc . "',
-                meta_keyword = '" . $meta_keyword_esc . "'
+                description = '" . $desc_esc . "'
                 WHERE product_id = '" . (int)$product_id . "' AND language_id = '" . (int)$main_lang_id . "'");
+            // meta_title/meta_h1/meta_description/meta_keyword у существующих товаров не трогаем:
+            // их заполняет модуль «SEO-шаблоны товаров» (или правят вручную)
 
             if ($item['cat_oc_id'] > 0) {
                 q("DELETE FROM " . DB_PREFIX . "product_to_category WHERE product_id = '" . (int)$product_id . "'");
