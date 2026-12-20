@@ -821,12 +821,15 @@ function process_batch($batch, &$existing_products, $languages) {
 
     foreach ($batch as $item) {
         $model = $item['model'];
-        $name_esc = esc($item['name']);
+        // OpenCart хранит name/meta-поля в виде HTML-сущностей (&quot;), иначе
+        // кавычки ломают value="..." в админке (autoescape выключен в Twig)
+        $h = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
+        $name_esc = esc($h($item['name']));
         $desc_esc = esc($item['description']);
-        $meta_title_esc = esc($item['meta_title']);
-        $meta_desc_esc = esc($item['meta_description']);
-        $meta_h1_esc = esc($item['meta_h1']);
-        $meta_keyword_esc = esc($item['meta_keyword']);
+        $meta_title_esc = esc($h($item['meta_title']));
+        $meta_desc_esc = esc($h($item['meta_description']));
+        $meta_h1_esc = esc($h($item['meta_h1']));
+        $meta_keyword_esc = esc($h($item['meta_keyword']));
         $model_esc = esc($model);
         $sku_esc = esc($item['sku']);
         $upc_esc = esc($item['upc']);
