@@ -415,6 +415,9 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
             $data['captcha'] = '';
         }
        
+        $data['continue'] = $this->url->link('common/home');
+        $data['button_shopping'] = $this->language->get('button_shopping');
+
         $this->response->setOutput($this->load->view('checkout/oct_smartcheckout/smartcheckout', $data));
     }    
     

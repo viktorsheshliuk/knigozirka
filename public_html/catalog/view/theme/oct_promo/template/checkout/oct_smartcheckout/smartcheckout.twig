@@ -337,6 +337,9 @@
 							<label class="form-check-label d-flex align-items-center fsz-12 dark-text" for="checkoutCheckbox">{{ text_agree }}</label>
 						</div>
 					{% endif %}
+					<a href="{{ continue }}" class="button checkout-continue-btn w-100 mt-2 py-2 text-center">
+						<span class="button-text">{{ button_shopping }}</span>
+					</a>
 					<div class="oct-fastorder-payment">
 						{% if payment and payment %}
 							<p>{{ payment }}</p>
