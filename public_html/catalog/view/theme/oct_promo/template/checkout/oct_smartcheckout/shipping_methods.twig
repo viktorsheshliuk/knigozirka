@@ -18,14 +18,16 @@
 		<div class="pr-smart-checkout-check d-flex flex-column gap-2">
 		    {% for shipping_method in shipping_methods %}
     			<div class="pr-smart-checkout-check-item p-3 br-8 shipping-check-item">
-    				<p class="fw-600 dark-text mb-2">{{ shipping_method.title }}</p>
+    				{% set group_image = '' %}
+    				{% for q in shipping_method.quote %}{% if not group_image and q.image %}{% set group_image = q.image %}{% endif %}{% endfor %}
+    				<p class="fw-600 dark-text mb-2 d-flex align-items-center gap-2">
+    					{% if group_image %}<img src="{{ group_image }}" alt="" width="20" height="20" />{% endif %}
+    					{{ shipping_method.title }}
+    				</p>
     				{% if not shipping_method.error %}
     					{% for quote in shipping_method['quote'] %}
     						<div class="form-check d-flex align-items-center gap-2" {% if quote.min_total_disabled %} style="opacity: 0.5; cursor: not-allowed;" data-bs-toggle="tooltip" title="({{ quote.title }}) - {{ error_shipping_min_total|replace({'%s': quote.min_total_amount}) }}" {% endif %}>
                                 <input id="shipping-method-{{ quote.code }}" type="radio" class="form-check-input" name="shipping_method" value="{{ quote.code }}" title="{{ quote.title }}" {% if quote.min_total_disabled %} disabled {% endif %} {% if quote.code == shipping_code %}checked="checked"{% endif %} />
-                                {% if quote.image %}
-                                    <img src="{{ quote.image }}" alt="{{ quote.title }}" width="20" height="20" />
-                                {% endif %}
     							<label for="shipping-method-{{ quote.code }}" class="form-check-label d-flex align-items-center fsz-12 dark-text">
     								{{ quote.title }}{% if cost_in_shipping_block %} - {{ quote.text }}{% endif %}
     							</label>
