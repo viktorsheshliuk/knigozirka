@@ -284,13 +284,7 @@ class ControllerOCTemplatesEventsCatalogProductModification extends Controller {
         $official_rep_logo = '';  
         $official_rep_link = '';
 
-        if (!$current_manu_id) {
-            $data['official_rep_block'] = '';
-            $data['official_rep_logo']  = '';
-            return;
-        }
-
-        if ($rep_blocks) {
+        if ($current_manu_id && $rep_blocks) {
             $lang_id = (int)$this->config->get('config_language_id');
 
             $this->load->model('catalog/manufacturer');
