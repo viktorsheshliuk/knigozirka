@@ -28,7 +28,7 @@ $_['text_forgotten'] = 'Zapomniałeś hasła?';
 $_['text_address_new'] = 'Chcę użyć nowego adresu';
 $_['text_next'] = 'Co chcesz zrobić następnie?';
 $_['text_next_choice'] = 'Jeśli masz kod kuponu rabatowego lub punkty bonusowe, które chcesz użyć, wybierz odpowiednią opcję poniżej.';
-$_['text_agree'] = 'Przeczytałem i zgadzam się z <a href="%s" class="agree"><b>%s</b></a>';
+$_['text_agree'] = 'Klikając „Potwierdź zamówienie”, akceptujesz warunki: <a href="%s" class="agree"><b>%s</b></a>';
 $_['text_points'] = 'Punkty lojalnościowe: %s';
 $_['text_items'] = 'Pozycje %s (%s)';
 $_['text_trial_description'] = 'Cena: %s; Częstotliwość: %d %s; Liczba płatności: %d; Następnie, ';

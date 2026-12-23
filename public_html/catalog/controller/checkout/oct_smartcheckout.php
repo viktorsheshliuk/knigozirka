@@ -930,20 +930,8 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
     }
 
     private function checkAgree() {
-        $json = [];
-
-        if ($this->config->get('config_checkout_id')) {
-            $this->load->model('catalog/information');
-            $this->load->language('octemplates/module/oct_smartcheckout');
-    
-            $information_info = $this->model_catalog_information->getInformation($this->config->get('config_checkout_id'));
-    
-            if ($information_info && !isset($this->request->post['agree'])) {
-                $json['error']['warning_agree'] = sprintf($this->language->get('error_agree'), $information_info['title']);
-            }
-        }
-
-        return $json;
+        // Чекбокс согласия убран: согласие подразумевается нажатием кнопки оформления заказа.
+        return [];
     }
 
     public function validateForm($data = array()) {

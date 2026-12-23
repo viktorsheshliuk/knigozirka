@@ -28,7 +28,7 @@ $_['text_forgotten']                 = 'Forgot Your Password?';
 $_['text_address_new']               = 'I want to use a new address';
 $_['text_next']                      = 'What would you like to do next?';
 $_['text_next_choice']               = 'If you have a discount coupon code or bonus points you would like to use, select the appropriate option below.';
-$_['text_agree']                     = 'I have read and agree to the <a href="%s" class="agree"><b>%s</b></a>';
+$_['text_agree']                     = 'By clicking "Confirm order", you agree to the terms: <a href="%s" class="agree"><b>%s</b></a>';
 $_['text_points']                    = 'Reward Points: %s';
 $_['text_items']                     = 'Items %s  (%s)';
 $_['text_trial_description']         = 'Price: %s; Frequency: %d %s; Number of Payments: %d;  Next,  ';
