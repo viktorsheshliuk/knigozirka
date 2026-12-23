@@ -1830,6 +1830,9 @@
 					}
 				}
 			}
+			if ($oct_webp_image) {
+				$oct_webp_image = str_replace(' ', '%20', $oct_webp_image); // spaces break <source srcset>
+			}
 			]]></add>
     	</operation>
     	<operation error="skip">
