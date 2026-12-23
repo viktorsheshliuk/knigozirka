@@ -22,3 +22,7 @@ $_['error_default']    = 'Warning: This order status cannot be deleted as it is 
 $_['error_download']   = 'Warning: This order status cannot be deleted as it is currently assigned as the default download status!';
 $_['error_store']      = 'Warning: This order status cannot be deleted as it is currently assigned to %s stores!';
 $_['error_order']      = 'Warning: This order status cannot be deleted as it is currently assigned to %s orders!';
+$_['entry_apply_row']      = 'Apply styles to the whole row';
+$_['entry_b_color']        = 'Background color';
+$_['entry_t_color']        = 'Text color';
+$_['text_example_status'] = 'Example status';

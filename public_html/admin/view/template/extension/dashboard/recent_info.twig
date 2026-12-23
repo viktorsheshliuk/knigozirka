@@ -17,10 +17,18 @@
       <tbody>
         {% if orders %}
         {% for order in orders %}
+        {% if order.color[1] is defined and order.color[2] is defined and order.color[2] == '1' and order.color[0] %}
+        <tr style="background-color: #{{ order.color[0] }}; color: #{{ order.color[1] }}">
+        {% else %}
         <tr>
+        {% endif %}
           <td class="text-right">{{ order.order_id }}</td>
           <td>{{ order.customer }}</td>
+          {% if order.color[1] is defined and order.color[0] and order.color[2] != '1' %}
+          <td style="background-color: #{{ order.color[0] }}; color: #{{ order.color[1] }}">{{ order.status }}</td>
+          {% else %}
           <td>{{ order.status }}</td>
+          {% endif %}
           <td>{{ order.date_added }}</td>
           <td class="text-right">{{ order.total }}</td>
           <td class="text-right"><a href="{{ order.view }}" data-toggle="tooltip" title="{{ button_view }}" class="btn btn-info"><i class="fa fa-eye"></i></a></td>
