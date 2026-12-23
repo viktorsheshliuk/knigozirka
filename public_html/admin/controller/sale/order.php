@@ -935,8 +935,23 @@ class ControllerSaleOrder extends Controller {
 
 			$products = $this->model_sale_order->getOrderProducts($this->request->get['order_id']);
 
+			$this->load->model('catalog/product');
+			$this->load->model('tool/image');
+
 			foreach ($products as $product) {
 				$option_data = array();
+
+				$product_info = $this->model_catalog_product->getProduct($product['product_id']);
+
+				if ($product_info && $product_info['image'] && is_file(DIR_IMAGE . $product_info['image'])) {
+					$thumb = $this->model_tool_image->resize($product_info['image'], 40, 40);
+					$popup = $this->model_tool_image->resize($product_info['image'], 800, 800);
+				} else {
+					$thumb = $this->model_tool_image->resize('no_image.png', 40, 40);
+					$popup = '';
+				}
+
+				$store_href = $product_info ? (($this->request->server['HTTPS'] ? HTTPS_CATALOG : HTTP_CATALOG) . 'index.php?route=product/product&product_id=' . (int)$product['product_id']) : '';
 
 				$options = $this->model_sale_order->getOrderOptions($this->request->get['order_id'], $product['order_product_id']);
 
@@ -962,6 +977,9 @@ class ControllerSaleOrder extends Controller {
 				}
 
 				$data['products'][] = array(
+					'thumb'            => $thumb,
+					'popup'            => $popup,
+					'store_href'       => $store_href,
 					'order_product_id' => $product['order_product_id'],
 					'product_id'       => $product['product_id'],
 					'name'    	 	   => $product['name'],
