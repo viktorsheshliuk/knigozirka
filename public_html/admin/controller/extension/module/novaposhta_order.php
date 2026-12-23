@@ -184,16 +184,28 @@ class ControllerExtensionModuleNovaposhtaOrder extends Controller {
                 $to_doors = in_array($service_type, array('WarehouseDoors', 'DoorsDoors'));
                 $cost = (isset($post['cost']) && $post['cost'] !== '') ? (float)$post['cost'] : 0;
                 $cash_on_delivery = isset($post['cash_on_delivery']) ? (float)$post['cash_on_delivery'] : 0;
-                $weight = (float)str_replace(',', '.', $post['weight']);
-                $seats = max(1, (int)$post['seats_amount']);
+                $cargo_type = (isset($post['cargo_type']) && $post['cargo_type'] === 'Cargo') ? 'Cargo' : 'Documents';
+                $description = $post['description'];
 
-                $length = !empty($post['length']) ? $post['length'] : '20';
-                $width = !empty($post['width']) ? $post['width'] : '20';
-                $height = !empty($post['height']) ? $post['height'] : '20';
-                $volume_general = number_format(((float)$length * (float)$width * (float)$height) / 1000000, 4, '.', '');
+                if ($cargo_type === 'Documents') {
+                    // Документи: фіксовано 1 кг, 1 місце, без габаритів
+                    $weight = 1;
+                    $seats = 1;
+                    $description = 'Документи';
+                    $length = $width = $height = '';
+                    $volume_general = 0;
+                } else {
+                    $weight = (float)str_replace(',', '.', $post['weight']);
+                    $seats = max(1, (int)$post['seats_amount']);
 
-                if ((float)$volume_general < 0.0004) {
-                    $volume_general = '0.0004';
+                    $length = !empty($post['length']) ? $post['length'] : '20';
+                    $width = !empty($post['width']) ? $post['width'] : '20';
+                    $height = !empty($post['height']) ? $post['height'] : '20';
+                    $volume_general = number_format(((float)$length * (float)$width * (float)$height) / 1000000, 4, '.', '');
+
+                    if ((float)$volume_general < 0.0004) {
+                        $volume_general = '0.0004';
+                    }
                 }
 
                 $ttn_data = array(
@@ -206,23 +218,28 @@ class ControllerExtensionModuleNovaposhtaOrder extends Controller {
                     'CityRecipient'   => $post['city_ref'],
                     'ContactRecipient' => $recipient_contact_ref,
                     'RecipientsPhone' => $recipient_phone,
-                    'CargoType'       => 'Cargo',
+                    'CargoType'       => $cargo_type,
                     'Weight'          => $weight,
                     'SeatsAmount'     => $seats,
                     'Cost'            => $cost,
-                    'Description'     => $post['description'],
+                    'Description'     => $description,
                     'ServiceType'     => $service_type,
                     'PayerType'       => $post['payer_type'],
                     'PaymentMethod'   => 'Cash',
-                    'OptionsSeat'     => array(array(
+                    'DateTime'        => date('d.m.Y', time() + 3600)
+                );
+
+                if ($cargo_type === 'Documents') {
+                    $ttn_data['AdditionalInformation'] = 'Документи';
+                } else {
+                    $ttn_data['OptionsSeat'] = array(array(
                         'volumetricVolume' => $volume_general,
                         'volumetricWidth'  => $width,
                         'volumetricHeight' => $height,
                         'volumetricLength' => $length,
                         'weight'           => $weight
-                    )),
-                    'DateTime'        => date('d.m.Y', time() + 3600)
-                );
+                    ));
+                }
 
                 if ($to_doors) {
                     // Адресна доставка: адреса за назвами (вулиця/будинок/квартира)
@@ -255,12 +272,12 @@ class ControllerExtensionModuleNovaposhtaOrder extends Controller {
                         'service_type'   => $service_type,
                         'payer_type'     => $post['payer_type'],
                         'payment_method' => 'Cash',
-                        'cargo_type'     => 'Cargo',
+                        'cargo_type'     => $cargo_type,
                         'volume_general' => $volume_general,
                         'weight'         => $weight,
                         'cost'           => $cost,
                         'seats_amount'   => $seats,
-                        'description'    => $post['description'],
+                        'description'    => $description,
                         'recipient_name' => $recipient_name,
                         'recipient_phone' => $post['recipient_phone']
                     ));
