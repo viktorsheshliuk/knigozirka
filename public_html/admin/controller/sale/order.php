@@ -3,6 +3,8 @@ class ControllerSaleOrder extends Controller {
 	private $error = array();
 
 	public function index() {
+		$this->document->addScript('view/javascript/jquery/jquery.jeditable.mini.js');
+
 		$this->load->language('sale/order');
 
 		$this->document->setTitle($this->language->get('heading_title'));
@@ -370,6 +372,14 @@ class ControllerSaleOrder extends Controller {
 		$this->load->model('localisation/order_status');
 
 		$data['order_statuses'] = $this->model_localisation_order_status->getOrderStatuses();
+
+		$status_array = array();
+
+		foreach ($data['order_statuses'] as $order_status) {
+			$status_array[$order_status['order_status_id']] = $order_status['name'];
+		}
+
+		$data['status_json'] = json_encode($status_array);
 
 		// API login
 		$data['catalog'] = $this->request->server['HTTPS'] ? HTTPS_CATALOG : HTTP_CATALOG;
