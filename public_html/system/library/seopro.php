@@ -600,7 +600,7 @@ class SeoPro {
             return false;
 
         if ($this->config->get('config_seo_url_cache')) {
-            $this->product_categories = $this->cache->get('seopro.product_categories');
+            $this->product_categories = $this->cache->get('seopro.product_categories') ?: [];
             if(isset($this->product_categories[$product_id]))
                 return $this->product_categories[$product_id];
         }
