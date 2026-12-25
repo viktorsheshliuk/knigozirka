@@ -674,7 +674,7 @@ function import_feed() {
         $price = (float)$offer->price;
         $oldprice = isset($offer->oldprice) ? (float)$offer->oldprice : 0;
         $quantity = isset($offer->quantity_in_stock) ? (int)$offer->quantity_in_stock : 0;
-        $subtract = isset($offer->subtract) ? (int)$offer->subtract : 1;
+        $subtract = 0;
         $available = (string)$offer['available'];
         $status = ($available == 'true') ? 1 : 0;
         $description = (string)$offer->description;
