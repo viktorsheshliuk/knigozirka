@@ -875,8 +875,9 @@ function process_batch($batch, &$existing_products, $languages) {
             // их заполняет модуль «SEO-шаблоны товаров» (или правят вручную)
 
             if ($item['cat_oc_id'] > 0) {
-                q("DELETE FROM " . DB_PREFIX . "product_to_category WHERE product_id = '" . (int)$product_id . "'");
-                q("INSERT INTO " . DB_PREFIX . "product_to_category SET product_id = '" . (int)$product_id . "', category_id = '" . (int)$item['cat_oc_id'] . "', main_category = '1'");
+                // Удаляем только главную категорию (её ведёт фид); вручную добавленные (main_category=0) сохраняем
+                q("DELETE FROM " . DB_PREFIX . "product_to_category WHERE product_id = '" . (int)$product_id . "' AND main_category = '1'");
+                q("INSERT INTO " . DB_PREFIX . "product_to_category SET product_id = '" . (int)$product_id . "', category_id = '" . (int)$item['cat_oc_id'] . "', main_category = '1' ON DUPLICATE KEY UPDATE main_category = '1'");
             }
 
             // Проверяем и создаём SEO URL, если его нет
