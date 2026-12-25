@@ -3868,11 +3868,15 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
                 case 'firstname':
                     if ($field_settings['required'] && (utf8_strlen($value) < 1 || utf8_strlen($value) > 32)) {
                         $json['error']['firstname'] = $this->getErrorMessage($field_settings, $fieldName);
+                    } elseif ($value !== '' && !preg_match('/^[А-ЩЬЮЯҐЄІЇа-щьюяґєіїʼ\'’-]+$/u', $value)) {
+                        $json['error']['firstname'] = $this->language->get('error_firstname_chars');
                     }
                     break;
                 case 'lastname':
                     if ($field_settings['required'] && (utf8_strlen($value) < 1 || utf8_strlen($value) > 32)) {
                         $json['error']['lastname'] = $this->getErrorMessage($field_settings, $fieldName);
+                    } elseif ($value !== '' && !preg_match('/^[А-ЩЬЮЯҐЄІЇа-щьюяґєіїʼ\'’-]+$/u', $value)) {
+                        $json['error']['lastname'] = $this->language->get('error_lastname_chars');
                     }
                     break;
                 case 'email':
