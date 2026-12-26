@@ -989,4 +989,4 @@ function process_batch($batch, &$existing_products, $languages) {
 }
 
 // Запуск
-import_feed();
+import_feed(); 
