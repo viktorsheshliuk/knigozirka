@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: stage-deploy
-  cancel-in-progress: true
+  # false: не обрывать идущую FTP-заливку новым пушем (иначе файлы на проде могут остаться битыми)
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -88,6 +89,21 @@ jobs:
 
 
 
+      - name: Lint changed PHP files
+        run: |
+          status=0
+          while IFS= read -r file; do
+            case "$file" in
+              *.php)
+                if [ -f "$file" ]; then
+                  php -l "$file" > /dev/null || { echo "Syntax error in $file"; status=1; }
+                fi
+                ;;
+            esac
+          done < deploy_files.txt
+          exit $status
+
+
       - name: Deploy via FTP
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
@@ -124,6 +140,8 @@ jobs:
 
           while IFS= read -r file
           do
+            # Сначала удаляем старый файл, чтобы после put не остался «хвост» старой версии
+            echo "rm -f \"$TARGET_DIR/$file\"" >> lftp_commands.txt
             echo "put \"$file\" -o \"$TARGET_DIR/$file\"" >> lftp_commands.txt
           done < deploy_files.txt
 
@@ -138,3 +156,42 @@ jobs:
           lftp \
             -u "$FTP_USER","$FTP_PASSWORD" \
             "$FTP_HOST" < lftp_commands.txt
+
+
+          # Проверка: размер каждого файла на сервере должен совпасть с локальным
+          {
+            echo "set ftp:ssl-allow no"
+            echo "set net:timeout 20"
+            echo "set net:max-retries 3"
+            while IFS= read -r file; do
+              echo "echo \"@@ $file\""
+              echo "cls -l \"$TARGET_DIR/$file\""
+            done < deploy_files.txt
+            echo "quit"
+          } > lftp_verify.txt
+
+          lftp \
+            -u "$FTP_USER","$FTP_PASSWORD" \
+            "$FTP_HOST" < lftp_verify.txt > verify_out.txt
+
+          failed=0
+          current=""
+          while IFS= read -r line; do
+            case "$line" in
+              "@@ "*) current="${line#@@ }" ;;
+              *)
+                remote_size=$(echo "$line" | awk '{print $5}')
+                local_size=$(stat -c %s "$current")
+                if [ "$remote_size" != "$local_size" ]; then
+                  echo "SIZE MISMATCH: $current (local=$local_size, remote=$remote_size)"
+                  failed=1
+                fi
+                ;;
+            esac
+          done < verify_out.txt
+
+          if [ "$failed" -ne 0 ]; then
+            echo "Deploy verification failed"
+            exit 1
+          fi
+          echo "Deploy verification OK"
