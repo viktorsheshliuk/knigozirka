@@ -98,3 +98,8 @@
 .checkout-continue-btn:hover{background:#f5f5f5;color:#333;border-color:#ced4da}
 
 #agree-block a.agree{text-decoration:underline}
+
+.pr-footer .pr-footer-item-link a.light-link{color:#fff}
+.pr-footer .pr-footer-item-link a.light-link:hover{color:#fff;opacity:.8}
+.pr-footer .pr-footer-item-socials-icon svg path{fill:#fff}
+.pr-footer .white-link{color:#fff}
