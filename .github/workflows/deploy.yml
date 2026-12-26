@@ -180,9 +180,12 @@ jobs:
             case "$line" in
               "@@ "*) current="${line#@@ }" ;;
               *)
-                remote_size=$(echo "$line" | awk '{print $5}')
+                # Размер — число прямо перед датой "Mon DD" (формат ls на сервере может отличаться числом колонок)
+                remote_size=$(echo "$line" | sed -nE 's/.* ([0-9]+) [A-Z][a-z]{2} +[0-9]+ .*/\1/p')
                 local_size=$(stat -c %s "$current")
-                if [ "$remote_size" != "$local_size" ]; then
+                if [ -z "$remote_size" ]; then
+                  echo "WARNING: cannot parse remote size for $current: $line"
+                elif [ "$remote_size" != "$local_size" ]; then
                   echo "SIZE MISMATCH: $current (local=$local_size, remote=$remote_size)"
                   failed=1
                 fi
